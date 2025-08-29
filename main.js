@@ -31,14 +31,14 @@ const CONFIG = {
  * @returns {string} The country name or 'N/A' if not found
  */
 function getCountry(latitude, longitude) {
-    console.log(`🌍 Getting country for coordinates: ${latitude}, ${longitude}`);
+    console.log(`Getting country for coordinates: ${latitude}, ${longitude}`);
     
     try {
         // Get country code using coordinate_to_country
         const countryCode = String(coordinateToCountry(latitude, longitude));
         
         if (!countryCode) {
-            console.log('❌ No country code found');
+            console.log('No country code found');
             return 'N/A';
         }
         
@@ -47,18 +47,18 @@ function getCountry(latitude, longitude) {
             const countryInfo = countryLookup.byIso(countryCode);
             
             if (countryInfo) {
-                console.log(`✅ Found country: ${countryInfo.country}`);
+                console.log(`Found country: ${countryInfo.country}`);
                 return countryInfo.country;
             } else {
-                console.log(`❌ No country information found for code: ${countryCode}`);
+                console.log(`No country information found for code: ${countryCode}`);
                 return 'N/A';
             }
         } catch (lookupError) {
-            console.error(`❌ Error in country lookup: ${lookupError.message}`);
+            console.error(`Error in country lookup: ${lookupError.message}`);
             return 'N/A';
         }
     } catch (error) {
-        console.error(`❌ Error in getCountry function: ${error.message}`);
+        console.error(`Error in getCountry function: ${error.message}`);
         return 'N/A';
     }
 }
@@ -68,7 +68,7 @@ function getCountry(latitude, longitude) {
  * @param {Page} page - Puppeteer page object
  */
 async function loadAllEntries(page) {
-    console.log("🔄 Starting to load all installer entries...");
+    console.log("Starting to load all installer entries...");
     let loadMoreVisible = true;
     let clickCount = 0;
     
@@ -82,24 +82,24 @@ async function loadAllEntries(page) {
         if (loadMoreButton) {
             try {
                 clickCount++;
-                console.log(`🔄 Clicking 'Load More' button (${clickCount})...`);
+                console.log(`Clicking 'Load More' button (${clickCount})...`);
                 await page.click('.btn.btn-tertiary.pagination-load-more');
                 
                 // Wait for new content to load
                 await page.waitForFunction(
                     `document.querySelectorAll('.installer-card').length > ${clickCount * 10}`,
                     { timeout: CONFIG.LOAD_MORE_TIMEOUT }
-                ).catch(() => console.log('⏰ Timeout reached while waiting for new cards'));
+                ).catch(() => console.log('Timeout reached while waiting for new cards'));
                 
                 // Additional delay to ensure content is fully loaded
                 await new Promise(resolve => setTimeout(resolve, CONFIG.PAGE_LOAD_DELAY));
                 
             } catch (clickError) {
-                console.log(`❌ Failed to click 'Load More' button: ${clickError.message}`);
+                console.log(`Failed to click 'Load More' button: ${clickError.message}`);
                 loadMoreVisible = false;
             }
         } else {
-            console.log("✅ 'Load More' button is no longer visible. All entries loaded.");
+            console.log("'Load More' button is no longer visible. All entries loaded.");
             loadMoreVisible = false;
         }
     }
@@ -171,7 +171,7 @@ async function extractInstallerData(page) {
  * @returns {Array} Array of installers with country information
  */
 async function geocodeCountries(installers) {
-    console.log(`🌍 Starting geocoding for ${installers.length} installers...`);
+    console.log(`Starting geocoding for ${installers.length} installers...`);
     let completed = 0;
     
     for (const installer of installers) {
@@ -179,16 +179,16 @@ async function geocodeCountries(installers) {
             const { latitude, longitude } = installer.country_coords;
             installer.country = getCountry(latitude, longitude);
         } else {
-            console.log(`❌ No coordinates available for "${installer.name}"`);
+            console.log(`No coordinates available for "${installer.name}"`);
             installer.country = 'N/A';
         }
         
         delete installer.country_coords; // Remove coordinates as they are no longer needed
         completed++;
-        console.log(`📊 Progress: ${completed}/${installers.length} (${Math.round(completed/installers.length*100)}%)`);
+        console.log(`Progress: ${completed}/${installers.length} (${Math.round(completed/installers.length*100)}%)`);
     }
     
-    console.log("✅ Geocoding completed for all installers");
+    console.log("Geocoding completed for all installers");
     return installers;
 }
 
@@ -198,19 +198,19 @@ async function geocodeCountries(installers) {
  * @returns {Array} Array of formatted installer data
  */
 function formatInstallerData(installers) {
-    console.log("📋 Formatting installer data for CSV export...");
+    console.log("Formatting installer data for CSV export...");
     const formattedData = installers.map(installer => ({
         'Name of installer': installer.name,
         'Address': installer.address,
         'Country': installer.country,
-        'Ultimate Fusion Ceramic Coating': installer.products.includes('Ultimate Fusion™ Ceramic Coating') ? 'Yes' : 'No',
+        'Ultimate Fusion Ceramic Coating': installer.products.includes('Ultimate FusionCeramic Coating') ? 'Yes' : 'No',
         'XPEL Paint Protection Film': installer.products.includes('XPEL Paint Protection Film') ? 'Yes' : 'No',
-        'Prime Automotive Window Tint': installer.products.includes('Prime™ Automotive Window Tint') ? 'Yes' : 'No',
+        'Prime Automotive Window Tint': installer.products.includes('PrimeAutomotive Window Tint') ? 'Yes' : 'No',
         'Vision Decorative Film': installer.products.includes('Vision Decorative Film') ? 'Yes' : 'No',
         'Vision Security Film': installer.products.includes('Vision Security Film') ? 'Yes' : 'No',
         'Vision Solar Film': installer.products.includes('Vision Solar Film') ? 'Yes' : 'No',
     }));
-    console.log(`✅ Formatted ${formattedData.length} installer records`);
+    console.log(`Formatted ${formattedData.length} installer records`);
     return formattedData;
 }
 
@@ -219,45 +219,45 @@ function formatInstallerData(installers) {
  * @returns {Array} Array of formatted installer data
  */
 async function scrapeXPELInstallers() {
-    console.log("🚀 Starting XPEL installer scraper...");
+    console.log("Starting XPEL installer scraper...");
     const browser = await puppeteer.launch({ headless: "new" });
-    console.log("✅ Browser launched");
+    console.log("Browser launched");
     const page = await browser.newPage();
-    console.log("✅ New page created");
+    console.log("New page created");
 
     try {
-        console.log(`🌐 Navigating to ${CONFIG.TARGET_URL}...`);
+        console.log(`Navigating to ${CONFIG.TARGET_URL}...`);
         await page.goto(CONFIG.TARGET_URL, { waitUntil: 'networkidle2' });
-        console.log("✅ Page loaded successfully");
+        console.log("Page loaded successfully");
 
-        console.log("⏳ Waiting for installer cards to load...");
+        console.log("Waiting for installer cards to load...");
         await page.waitForSelector('.installer-card');
-        console.log("✅ Installer cards found");
+        console.log("Installer cards found");
         
         // Load all entries by clicking "Load More" button
         await loadAllEntries(page);
         
-        console.log("📊 Extracting installer data from page...");
+        console.log("Extracting installer data from page...");
         const installersData = await extractInstallerData(page);
 
-        console.log(`✅ Extracted data for ${installersData.length} installers`);
+        console.log(`Extracted data for ${installersData.length} installers`);
         await browser.close();
-        console.log("✅ Browser closed");
+        console.log("Browser closed");
 
-        console.log("🌍 Starting geocoding process...");
+        console.log("Starting geocoding process...");
         const geocodedInstallers = await geocodeCountries(installersData);
-        console.log("✅ Geocoding completed");
+        console.log("Geocoding completed");
         
-        console.log("📋 Formatting installer data for CSV export...");
+        console.log("Formatting installer data for CSV export...");
         const formattedInstallers = formatInstallerData(geocodedInstallers);
-        console.log("✅ Data formatting completed");
+        console.log("Data formatting completed");
         
         return formattedInstallers;
 
     } catch (error) {
-        console.error("❌ Scraping failed:", error);
+        console.error("Scraping failed:", error);
         await browser.close();
-        console.log("🔄 Browser closed due to error");
+        console.log("Browser closed due to error");
         return [];
     }
 }
@@ -269,11 +269,11 @@ async function scrapeXPELInstallers() {
  */
 async function saveToCSV(data, filename = CONFIG.OUTPUT_FILE) {
     if (!data || data.length === 0) {
-        console.log("❌ No data to save to CSV.");
+        console.log("No data to save to CSV.");
         return;
     }
 
-    console.log(`💾 Saving ${data.length} records to CSV...`);
+    console.log(`Saving ${data.length} records to CSV...`);
     const csvFields = Object.keys(data[0]);
     const csvOptions = {
         path: filename,
@@ -283,9 +283,9 @@ async function saveToCSV(data, filename = CONFIG.OUTPUT_FILE) {
 
     try {
         await csv.writeRecords(data);
-        console.log(`✅ Data successfully saved to ${filename}`);
+        console.log(`Data successfully saved to ${filename}`);
     } catch (err) {
-        console.error('❌ Error saving CSV:', err);
+        console.error('Error saving CSV:', err);
     }
 }
 
@@ -293,7 +293,7 @@ async function saveToCSV(data, filename = CONFIG.OUTPUT_FILE) {
  * Main execution function
  */
 async function main() {
-    console.log("🎯 Starting XPEL installer scraping process");
+    console.log("Starting XPEL installer scraping process");
     console.log("═".repeat(50));
     
     const startTime = Date.now();
@@ -301,15 +301,15 @@ async function main() {
     const endTime = Date.now();
     
     console.log("═".repeat(50));
-    console.log(`🎉 Scraping complete! Found ${installers.length} installers.`);
+    console.log(`Scraping complete! Found ${installers.length} installers.`);
     console.log(`⏱️  Total execution time: ${Math.round((endTime - startTime) / 1000)}s`);
     
     if (installers.length > 0) {
-        console.log("💾 Saving data to CSV...");
+        console.log("Saving data to CSV...");
         await saveToCSV(installers);
-        console.log("🎊 Process completed successfully!");
+        console.log("Process completed successfully!");
     } else {
-        console.log("❌ No installer data scraped, skipping CSV export.");
+        console.log("No installer data scraped, skipping CSV export.");
     }
 }
 

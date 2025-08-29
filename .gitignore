@@ -30,8 +30,9 @@ Thumbs.db
 logs
 *.log
 
-# Output files
+# Output files (except sample)
 *.csv
+!sample_output.csv
 *.html
 
 # Runtime data
